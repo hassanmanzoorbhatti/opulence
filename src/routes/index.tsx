@@ -1,439 +1,55 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { useMemo, useState } from 'react'
-import {
-  ArrowLeft,
-  ArrowRight,
-  BriefcaseBusiness,
-  CalendarDays,
-  Check,
-  CheckCircle2,
-  ChevronDown,
-  Clock3,
-  Mail,
-  MapPin,
-  Phone,
-  Plane,
-  ShieldCheck,
-  Sparkles,
-  UserRound,
-  UsersRound,
-} from 'lucide-react'
-import { submitBooking, type BookingInput } from '~/server/booking.functions'
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, Check, Clock3, MapPin, Plane, ShieldCheck, Sparkles, Star, Users } from "lucide-react";
+import { SiteHeader } from "@/components/site/SiteHeader";
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { CtaBand } from "@/components/site/CtaBand";
+import { Reveal } from "@/components/site/Reveal";
+import { QuoteTeaserForm } from "@/components/site/QuoteTeaserForm";
+import { SERVICES } from "@/lib/services";
+import { FLEET } from "@/lib/fleet";
+import homeHero from "@/assets/home-hero.jpg";
+import aboutChauffeur from "@/assets/about-chauffeur.webp";
+import coverageMap from "@/assets/coverage-map.jpg";
 
-export const Route = createFileRoute('/')({ component: BookingPage })
+export const Route = createFileRoute("/")({
+  head: () => ({ meta:[{title:"Opulence Transport — Private Chauffeur Service Manchester & Liverpool"},{name:"description",content:"Premium chauffeur travel across Manchester and Liverpool. Airport transfers, corporate journeys, events and private hire with professional chauffeurs and a luxury fleet."}], links:[{rel:"canonical",href:"/"}] }),
+  component: Home,
+});
 
-type FormState = BookingInput
+const trust=[
+  {icon:Clock3,title:"Your time stays yours",copy:"Flight tracking and planned pickups help remove the waiting, chasing and uncertainty."},
+  {icon:ShieldCheck,title:"Travel with confidence",copy:"Professional, licensed chauffeurs and a consistent service standard from pickup to arrival."},
+  {icon:Sparkles,title:"A calmer way to arrive",copy:"Clean, premium vehicles and discreet service make even ordinary journeys feel considered."},
+];
 
-type Fleet = {
-  name: string
-  label: string
-  passengers: number
-  luggage: number
-  description: string
-}
-
-const fleets: Fleet[] = [
-  {
-    name: 'Executive Saloon',
-    label: 'Business',
-    passengers: 3,
-    luggage: 2,
-    description: 'Refined comfort for airport transfers and executive travel.',
-  },
-  {
-    name: 'Luxury Saloon',
-    label: 'Premium',
-    passengers: 3,
-    luggage: 2,
-    description: 'A more elevated cabin for discreet, effortless journeys.',
-  },
-  {
-    name: 'First Class',
-    label: 'Signature',
-    passengers: 3,
-    luggage: 2,
-    description: 'Our highest saloon standard for exceptional occasions.',
-  },
-  {
-    name: 'Luxury MPV',
-    label: 'Group',
-    passengers: 7,
-    luggage: 6,
-    description: 'Generous space for families, groups and extra luggage.',
-  },
-]
-
-const initialForm: FormState = {
-  tripType: 'one-way',
-  pickup: '',
-  destination: '',
-  pickupDate: '',
-  pickupTime: '',
-  returnDate: '',
-  returnTime: '',
-  passengers: 1,
-  luggage: 1,
-  flightNumber: '',
-  notes: '',
-  vehicle: 'Executive Saloon',
-  fullName: '',
-  email: '',
-  phone: '',
-  website: '',
-}
-
-const steps = ['Journey', 'Details', 'Vehicle', 'Contact', 'Review']
-
-function BookingPage() {
-  const [step, setStep] = useState(0)
-  const [form, setForm] = useState<FormState>(initialForm)
-  const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState('')
-  const [reference, setReference] = useState('')
-
-  const selectedFleet = useMemo(
-    () => fleets.find((fleet) => fleet.name === form.vehicle) ?? fleets[0],
-    [form.vehicle],
-  )
-
-  const update = <K extends keyof FormState>(key: K, value: FormState[K]) => {
-    setForm((current) => ({ ...current, [key]: value }))
-    setError('')
-  }
-
-  const validateStep = () => {
-    if (step === 0) {
-      if (!form.pickup.trim() || !form.destination.trim() || !form.pickupDate || !form.pickupTime) {
-        return 'Please complete your pickup, destination, date and time.'
-      }
-      if (form.tripType === 'return' && (!form.returnDate || !form.returnTime)) {
-        return 'Please add your return date and time.'
-      }
-    }
-    if (step === 2 && !form.vehicle) return 'Please select a vehicle.'
-    if (step === 3) {
-      if (!form.fullName.trim() || !form.email.trim() || !form.phone.trim()) {
-        return 'Please complete your contact information.'
-      }
-      if (!/^\S+@\S+\.\S+$/.test(form.email)) return 'Please enter a valid email address.'
-    }
-    return ''
-  }
-
-  const next = () => {
-    const validationError = validateStep()
-    if (validationError) {
-      setError(validationError)
-      return
-    }
-    setStep((current) => Math.min(current + 1, steps.length - 1))
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
-  const back = () => {
-    setError('')
-    setStep((current) => Math.max(current - 1, 0))
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
-  const submit = async () => {
-    const validationError = validateStep()
-    if (validationError) {
-      setError(validationError)
-      return
-    }
-
-    setSubmitting(true)
-    setError('')
-    try {
-      const result = await submitBooking({ data: form })
-      if (result.success) setReference(result.reference)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  if (reference) {
-    return (
-      <main className="site-shell success-page">
-        <Header minimal />
-        <section className="success-card glass-card">
-          <div className="success-icon"><CheckCircle2 size={26} /></div>
-          <p className="eyebrow">Request received</p>
-          <h1>Your journey starts here.</h1>
-          <p className="lead">Thank you, {form.fullName}. We’ve received your chauffeur request and sent a confirmation to {form.email}.</p>
-          <div className="reference-box">
-            <span>Booking reference</span>
-            <strong>{reference}</strong>
-          </div>
-          <p className="success-note">Our team will review your journey and contact you shortly to confirm availability and pricing.</p>
-          <button className="button button-primary" onClick={() => { setForm(initialForm); setStep(0); setReference('') }}>
-            Make another request <ArrowRight size={17} />
-          </button>
-        </section>
-      </main>
-    )
-  }
-
-  return (
-    <main className="site-shell">
-      <Header />
-
-      <section className="booking-layout">
-        <aside className="intro-panel">
-          <div>
-            <p className="eyebrow">Private chauffeur service</p>
-            <h1>Arrive with<br /><span>distinction.</span></h1>
-            <p className="intro-copy">Tell us where you’re going. We’ll take care of the details with calm, discreet and considered service.</p>
-          </div>
-
-          <div className="trust-list">
-            <div><ShieldCheck size={17} /><span>Professional chauffeurs</span></div>
-            <div><Clock3 size={17} /><span>24/7 booking requests</span></div>
-            <div><Sparkles size={17} /><span>Premium fleet</span></div>
-          </div>
-        </aside>
-
-        <section className="booking-panel glass-card">
-          <Progress step={step} />
-
-          <div className="form-body">
-            {step === 0 && <JourneyStep form={form} update={update} />}
-            {step === 1 && <DetailsStep form={form} update={update} />}
-            {step === 2 && <VehicleStep form={form} update={update} />}
-            {step === 3 && <ContactStep form={form} update={update} />}
-            {step === 4 && <ReviewStep form={form} fleet={selectedFleet} />}
-          </div>
-
-          {error && <div className="form-error" role="alert">{error}</div>}
-
-          <div className="form-actions">
-            {step > 0 ? (
-              <button type="button" className="button button-ghost" onClick={back} disabled={submitting}>
-                <ArrowLeft size={17} /> Back
-              </button>
-            ) : <div />}
-
-            {step < steps.length - 1 ? (
-              <button type="button" className="button button-primary" onClick={next}>
-                Continue <ArrowRight size={17} />
-              </button>
-            ) : (
-              <button type="button" className="button button-primary" onClick={submit} disabled={submitting}>
-                {submitting ? <span className="spinner" /> : <Check size={17} />}
-                {submitting ? 'Sending request…' : 'Submit booking request'}
-              </button>
-            )}
-          </div>
-        </section>
-      </section>
-
-      <footer className="micro-footer">© {new Date().getFullYear()} Opulence Transport · Private chauffeur service</footer>
-    </main>
-  )
-}
-
-function Header({ minimal = false }: { minimal?: boolean }) {
-  return (
-    <header className="topbar">
-      <a className="brand" href="/" aria-label="Opulence Transport home">
-        <img src="https://www.opulencetransport.co.uk/assets/opulence-logo-white-mrYwqhgx.png" alt="Opulence Transport" />
-      </a>
-      {!minimal && <div className="header-status"><span className="status-dot" /> Booking request</div>}
-    </header>
-  )
-}
-
-function Progress({ step }: { step: number }) {
-  return (
-    <div className="progress-wrap">
-      <div className="progress-meta"><span>Step {step + 1} of {steps.length}</span><strong>{steps[step]}</strong></div>
-      <div className="progress-track"><span style={{ width: `${((step + 1) / steps.length) * 100}%` }} /></div>
-      <div className="progress-labels">
-        {steps.map((item, index) => <span key={item} className={index <= step ? 'active' : ''}>{index + 1}</span>)}
-      </div>
-    </div>
-  )
-}
-
-function SectionHeading({ kicker, title, description }: { kicker: string; title: string; description: string }) {
-  return (
-    <div className="section-heading">
-      <p>{kicker}</p>
-      <h2>{title}</h2>
-      <span>{description}</span>
-    </div>
-  )
-}
-
-function JourneyStep({ form, update }: StepProps) {
-  return (
-    <>
-      <SectionHeading kicker="Your journey" title="Where can we take you?" description="Share the essentials first. You can review everything before submitting." />
-
-      <div className="segmented">
-        <button className={form.tripType === 'one-way' ? 'active' : ''} onClick={() => update('tripType', 'one-way')} type="button">One way</button>
-        <button className={form.tripType === 'return' ? 'active' : ''} onClick={() => update('tripType', 'return')} type="button">Return</button>
-      </div>
-
-      <div className="field-grid">
-        <Field label="Pickup address" icon={<MapPin size={17} />} className="full">
-          <input value={form.pickup} onChange={(e) => update('pickup', e.target.value)} placeholder="Enter pickup location" autoComplete="street-address" />
-        </Field>
-        <Field label="Destination" icon={<MapPin size={17} />} className="full">
-          <input value={form.destination} onChange={(e) => update('destination', e.target.value)} placeholder="Enter destination" />
-        </Field>
-        <Field label="Pickup date" icon={<CalendarDays size={17} />}>
-          <input type="date" value={form.pickupDate} min={new Date().toISOString().split('T')[0]} onChange={(e) => update('pickupDate', e.target.value)} />
-        </Field>
-        <Field label="Pickup time" icon={<Clock3 size={17} />}>
-          <input type="time" value={form.pickupTime} onChange={(e) => update('pickupTime', e.target.value)} />
-        </Field>
-
-        {form.tripType === 'return' && (
-          <>
-            <Field label="Return date" icon={<CalendarDays size={17} />}>
-              <input type="date" value={form.returnDate} min={form.pickupDate || new Date().toISOString().split('T')[0]} onChange={(e) => update('returnDate', e.target.value)} />
-            </Field>
-            <Field label="Return time" icon={<Clock3 size={17} />}>
-              <input type="time" value={form.returnTime} onChange={(e) => update('returnTime', e.target.value)} />
-            </Field>
-          </>
-        )}
-      </div>
-    </>
-  )
-}
-
-function DetailsStep({ form, update }: StepProps) {
-  return (
-    <>
-      <SectionHeading kicker="Journey details" title="A little more context." description="This helps us recommend the right chauffeur and vehicle for your journey." />
-      <div className="field-grid">
-        <Field label="Passengers" icon={<UsersRound size={17} />}>
-          <NumberSelect value={form.passengers} max={16} onChange={(value) => update('passengers', value)} />
-        </Field>
-        <Field label="Luggage" icon={<BriefcaseBusiness size={17} />}>
-          <NumberSelect value={form.luggage} max={20} min={0} onChange={(value) => update('luggage', value)} />
-        </Field>
-        <Field label="Flight number" icon={<Plane size={17} />} hint="Optional" className="full">
-          <input value={form.flightNumber} onChange={(e) => update('flightNumber', e.target.value)} placeholder="e.g. BA281" />
-        </Field>
-        <Field label="Special requests" hint="Optional" className="full">
-          <textarea value={form.notes} onChange={(e) => update('notes', e.target.value)} placeholder="Child seat, meet & greet, extra stops or anything else we should know…" rows={4} />
-        </Field>
-      </div>
-    </>
-  )
-}
-
-function VehicleStep({ form, update }: StepProps) {
-  return (
-    <>
-      <SectionHeading kicker="Choose your class" title="Travel your way." description="Select the vehicle class you prefer. Final vehicle allocation is subject to availability." />
-      <div className="fleet-grid">
-        {fleets.map((fleet) => {
-          const active = form.vehicle === fleet.name
-          return (
-            <button type="button" className={`fleet-card ${active ? 'active' : ''}`} key={fleet.name} onClick={() => update('vehicle', fleet.name)}>
-              <div className="fleet-top"><span>{fleet.label}</span>{active && <div className="check-badge"><Check size={13} /></div>}</div>
-              <div className="car-line" aria-hidden="true"><span /><i /></div>
-              <h3>{fleet.name}</h3>
-              <p>{fleet.description}</p>
-              <div className="fleet-meta"><span><UsersRound size={14} /> {fleet.passengers}</span><span><BriefcaseBusiness size={14} /> {fleet.luggage}</span></div>
-            </button>
-          )
-        })}
-      </div>
-    </>
-  )
-}
-
-function ContactStep({ form, update }: StepProps) {
-  return (
-    <>
-      <SectionHeading kicker="Your details" title="How should we reach you?" description="We’ll only use these details to respond to your chauffeur request." />
-      <div className="field-grid">
-        <Field label="Full name" icon={<UserRound size={17} />} className="full">
-          <input value={form.fullName} onChange={(e) => update('fullName', e.target.value)} placeholder="Your full name" autoComplete="name" />
-        </Field>
-        <Field label="Email address" icon={<Mail size={17} />} className="full">
-          <input type="email" value={form.email} onChange={(e) => update('email', e.target.value)} placeholder="you@example.com" autoComplete="email" />
-        </Field>
-        <Field label="Phone number" icon={<Phone size={17} />} className="full">
-          <input type="tel" value={form.phone} onChange={(e) => update('phone', e.target.value)} placeholder="+44 …" autoComplete="tel" />
-        </Field>
-        <div className="honeypot" aria-hidden="true">
-          <label>Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => update('website', e.target.value)} /></label>
+function Home(){return <div className="bg-white text-black"><SiteHeader/>
+  <main>
+    <section className="pt-[92px] md:pt-[112px]">
+      <div className="mx-auto max-w-[1300px] px-[15px] md:px-8">
+        <div className="grid items-center gap-8 py-8 md:py-12 lg:grid-cols-[.92fr_1.08fr] lg:gap-16 lg:py-16">
+          <Reveal><div className="eyebrow">Manchester · Liverpool · Beyond</div><h1 className="mt-4 max-w-[650px] text-[33px] leading-[1.03] tracking-[-.05em] md:text-[45px]">Private chauffeur travel, without the friction.</h1><p className="mt-5 max-w-[570px] text-[15px] leading-7 text-black/60 md:text-[16px]">From airport mornings to important evenings, your journey is planned around you — with a professional chauffeur, the right vehicle and clear communication from start to finish.</p><div className="mt-7 flex flex-wrap gap-3"><Link to="/book" className="premium-button">Book your journey <ArrowRight className="h-4 w-4"/></Link><Link to="/services" className="secondary-button">Explore services</Link></div><div className="mt-8 flex flex-wrap gap-4 text-[12px] text-black/45"><span className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-gold"/>Clear pricing</span><span className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-gold"/>Professional chauffeurs</span><span className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-gold"/>24/7 booking requests</span></div></Reveal>
+          <Reveal delay={100}><div className="relative overflow-hidden rounded-[26px] bg-[#f4f4f4] shadow-[0_32px_90px_rgba(0,0,0,.09)]"><img src={homeHero} alt="Premium chauffeur car ready for a private journey" className="aspect-[16/11] h-full w-full object-cover"/><div className="absolute bottom-4 left-4 right-4 rounded-[16px] border border-white/60 bg-white/85 p-4 backdrop-blur-xl md:left-6 md:right-auto md:w-[330px]"><div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[.14em] text-gold"><Star className="h-3.5 w-3.5 fill-current"/> Opulence standard</div><p className="mt-2 text-[13px] leading-5 text-black/65">Quiet, punctual, polished — so your day starts and finishes on your terms.</p></div></div></Reveal>
         </div>
       </div>
-      <div className="privacy-note"><ShieldCheck size={16} /><span>Your information is sent securely to Opulence Transport and is not displayed publicly.</span></div>
-    </>
-  )
-}
+    </section>
 
-function ReviewStep({ form, fleet }: { form: FormState; fleet: Fleet }) {
-  return (
-    <>
-      <SectionHeading kicker="Final review" title="Everything look right?" description="Review your request. Submission does not charge you or create a confirmed reservation." />
-      <div className="review-stack">
-        <ReviewCard title="Journey">
-          <ReviewRow label="Trip" value={form.tripType === 'return' ? 'Return' : 'One way'} />
-          <ReviewRow label="From" value={form.pickup} />
-          <ReviewRow label="To" value={form.destination} />
-          <ReviewRow label="Pickup" value={`${form.pickupDate} · ${form.pickupTime}`} />
-          {form.tripType === 'return' && <ReviewRow label="Return" value={`${form.returnDate} · ${form.returnTime}`} />}
-        </ReviewCard>
-        <div className="review-two">
-          <ReviewCard title="Vehicle">
-            <ReviewRow label="Class" value={fleet.name} />
-            <ReviewRow label="Passengers" value={String(form.passengers)} />
-            <ReviewRow label="Luggage" value={String(form.luggage)} />
-          </ReviewCard>
-          <ReviewCard title="Contact">
-            <ReviewRow label="Name" value={form.fullName} />
-            <ReviewRow label="Email" value={form.email} />
-            <ReviewRow label="Phone" value={form.phone} />
-          </ReviewCard>
-        </div>
-        {(form.flightNumber || form.notes) && <ReviewCard title="Additional details">
-          {form.flightNumber && <ReviewRow label="Flight" value={form.flightNumber} />}
-          {form.notes && <ReviewRow label="Notes" value={form.notes} />}
-        </ReviewCard>}
-      </div>
-      <p className="terms-note">By submitting, you’re asking Opulence Transport to contact you about this journey. Your booking is only confirmed after availability and price are agreed.</p>
-    </>
-  )
-}
+    <section className="border-y border-black/[.06] bg-[#f7f7f7]"><div className="mx-auto grid max-w-[1300px] gap-2 px-[15px] py-4 text-[11px] text-black/48 md:grid-cols-4 md:px-8 md:text-center"><span>Manchester & Liverpool</span><span>Airport & flight-tracked travel</span><span>Executive & event journeys</span><span>Luxury fleet, private service</span></div></section>
 
-type StepProps = { form: FormState; update: <K extends keyof FormState>(key: K, value: FormState[K]) => void }
+    <section className="section-pad"><div className="mx-auto max-w-[1300px] px-[15px] md:px-8"><Reveal><div className="grid gap-7 lg:grid-cols-[.7fr_1.3fr] lg:items-end"><div><div className="eyebrow">Start in under a minute</div><h2 className="mt-4 text-[30px] md:text-[42px]">Tell us the journey. We’ll take it from there.</h2></div><p className="max-w-xl text-[15px] leading-7 text-black/55 lg:justify-self-end">No long calls or complicated forms. Share where, when and how many people are travelling, then review everything before you send it.</p></div></Reveal><Reveal delay={80}><div className="mt-9"><QuoteTeaserForm/></div></Reveal></div></section>
 
-function Field({ label, icon, hint, className = '', children }: { label: string; icon?: React.ReactNode; hint?: string; className?: string; children: React.ReactNode }) {
-  return (
-    <label className={`field ${className}`}>
-      <span className="field-label"><span>{label}</span>{hint && <small>{hint}</small>}</span>
-      <span className="control-wrap">{icon && <span className="control-icon">{icon}</span>}{children}</span>
-    </label>
-  )
-}
+    <section className="soft-section section-pad"><div className="mx-auto max-w-[1300px] px-[15px] md:px-8"><Reveal><div className="max-w-2xl"><div className="eyebrow">Designed around real journeys</div><h2 className="mt-4 text-[30px] md:text-[42px]">The right kind of calm, whatever the occasion.</h2><p className="mt-4 text-[15px] leading-7 text-black/55">Choose the outcome you need. We’ll match the journey, timing and vehicle around it.</p></div></Reveal><div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{SERVICES.map((s,i)=>{const Icon=s.icon; return <Reveal key={s.slug} delay={i*45}><Link to="/services/$slug" params={{slug:s.slug}} className="group block h-full overflow-hidden rounded-[20px] border border-black/[.06] bg-white shadow-[0_14px_45px_rgba(0,0,0,.04)] transition hover:-translate-y-1 hover:shadow-[0_22px_55px_rgba(0,0,0,.08)]"><div className="overflow-hidden"><img src={s.heroImage} alt={s.title} className="aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-[1.035]"/></div><div className="p-5 md:p-6"><div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[.14em] text-gold"><Icon className="h-3.5 w-3.5"/>{s.eyebrow}</div><h3 className="mt-3 text-[23px]">{s.title}</h3><p className="mt-3 text-[13px] leading-6 text-black/55">{s.short}</p><span className="mt-5 inline-flex items-center gap-2 text-[12px] font-semibold text-black">See how it works <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1"/></span></div></Link></Reveal>})}</div></div></section>
 
-function NumberSelect({ value, onChange, min = 1, max }: { value: number; onChange: (value: number) => void; min?: number; max: number }) {
-  return (
-    <span className="select-wrap">
-      <select value={value} onChange={(e) => onChange(Number(e.target.value))}>
-        {Array.from({ length: max - min + 1 }, (_, index) => index + min).map((item) => <option key={item} value={item}>{item}</option>)}
-      </select>
-      <ChevronDown size={16} />
-    </span>
-  )
-}
+    <section className="section-pad"><div className="mx-auto max-w-[1300px] px-[15px] md:px-8"><div className="grid gap-12 lg:grid-cols-[1.05fr_.95fr] lg:items-center"><Reveal><div className="overflow-hidden rounded-[24px] bg-[#f4f4f4]"><img src={aboutChauffeur} alt="Professional chauffeur assisting a passenger" className="aspect-[4/3] h-full w-full object-cover"/></div></Reveal><Reveal delay={90}><div className="eyebrow">What you actually feel</div><h2 className="mt-4 text-[30px] md:text-[42px]">Less to think about. More confidence in the day ahead.</h2><p className="mt-5 text-[15px] leading-7 text-black/58">A good chauffeur service should disappear into your day. The car is where it should be. The route is considered. Your preferences are remembered. You arrive composed, not rushed.</p><div className="mt-8 grid gap-4">{trust.map(({icon:Icon,title,copy})=><div key={title} className="flex gap-4 rounded-[16px] border border-black/[.06] bg-[#fafafa] p-4"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-white text-gold shadow-sm"><Icon className="h-4 w-4"/></span><div><h3 className="font-sans text-[14px] font-semibold tracking-[-.01em]">{title}</h3><p className="mt-1 text-[12px] leading-5 text-black/50">{copy}</p></div></div>)}</div></Reveal></div></div></section>
 
-function ReviewCard({ title, children }: { title: string; children: React.ReactNode }) {
-  return <div className="review-card"><h3>{title}</h3><div>{children}</div></div>
-}
+    <section className="soft-section section-pad"><div className="mx-auto max-w-[1300px] px-[15px] md:px-8"><Reveal><div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between"><div className="max-w-2xl"><div className="eyebrow">Choose your space</div><h2 className="mt-4 text-[30px] md:text-[42px]">A fleet for how you want to travel.</h2><p className="mt-4 text-[15px] leading-7 text-black/55">From discreet executive travel to spacious group journeys, every option is selected to make the time in between feel effortless.</p></div><Link to="/fleet" className="secondary-button">View full fleet <ArrowRight className="h-4 w-4"/></Link></div></Reveal><div className="mt-9 grid gap-5 md:grid-cols-2 lg:grid-cols-4">{FLEET.map((v,i)=><Reveal key={v.slug} delay={i*50}><Link to="/fleet/$slug" params={{slug:v.slug}} className="group block overflow-hidden rounded-[20px] border border-black/[.06] bg-white"><div className="bg-[#f5f5f5]"><img src={v.image} alt={v.name} className="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.03]"/></div><div className="p-5"><div className="text-[10px] uppercase tracking-[.14em] text-gold">{v.positioning}</div><h3 className="mt-2 text-[21px]">{v.name}</h3><div className="mt-4 flex gap-4 text-[11px] text-black/45"><span className="flex items-center gap-1"><Users className="h-3.5 w-3.5"/>{v.pax} passengers</span><span>From £{v.from}/hr</span></div></div></Link></Reveal>)}</div></div></section>
 
-function ReviewRow({ label, value }: { label: string; value: string }) {
-  return <div className="review-row"><span>{label}</span><strong>{value}</strong></div>
-}
+    <section className="section-pad"><div className="mx-auto grid max-w-[1300px] items-center gap-10 px-[15px] md:px-8 lg:grid-cols-2"><Reveal><div className="overflow-hidden rounded-[24px] border border-black/[.06] bg-[#f4f4f4]"><img src={coverageMap} alt="Opulence Transport coverage across Manchester and Liverpool" className="aspect-[16/11] w-full object-cover"/></div></Reveal><Reveal delay={80}><div className="eyebrow">Local knowledge, wider reach</div><h2 className="mt-4 text-[30px] md:text-[42px]">Manchester, Liverpool and wherever the journey continues.</h2><p className="mt-5 text-[15px] leading-7 text-black/55">Airports, hotels, homes, stadiums, offices and venues — with local familiarity that makes pickups smoother and timing easier to trust.</p><div className="mt-6 flex flex-wrap gap-2">{["Manchester","Liverpool","Manchester Airport","Liverpool Airport","Etihad Stadium","Old Trafford","Anfield","AO Arena"].map(x=><span key={x} className="rounded-full border border-black/[.07] bg-[#fafafa] px-3 py-2 text-[11px] text-black/55">{x}</span>)}</div><Link to="/areas" className="secondary-button mt-7">Explore coverage <MapPin className="h-4 w-4"/></Link></Reveal></div></section>
+
+    <section className="soft-section section-pad"><div className="mx-auto max-w-[1300px] px-[15px] md:px-8"><Reveal><div className="text-center"><div className="eyebrow">Why clients come back</div><h2 className="mx-auto mt-4 max-w-2xl text-[30px] md:text-[42px]">Premium doesn’t need to feel complicated.</h2></div></Reveal><div className="mt-9 grid gap-5 md:grid-cols-3">{[
+      ["“The journey felt completely handled.”","For travellers who want confidence without needing to manage every detail."],
+      ["“Exactly the level of service we needed.”","For business days, guest travel and occasions where the experience matters."],
+      ["“Easy to arrange, even easier to travel.”","For people who value clear communication, punctuality and a smooth arrival."],
+    ].map(([q,c],i)=><Reveal key={q} delay={i*60}><div className="premium-card h-full p-6 md:p-7"><div className="flex gap-1 text-gold">{Array.from({length:5}).map((_,j)=><Star key={j} className="h-3.5 w-3.5 fill-current"/>)}</div><p className="mt-5 font-display text-[23px] leading-[1.25] tracking-[-.025em]">{q}</p><p className="mt-4 text-[13px] leading-6 text-black/50">{c}</p></div></Reveal>)}</div></div></section>
+
+    <CtaBand/>
+  </main><SiteFooter/></div>}

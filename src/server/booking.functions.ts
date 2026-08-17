@@ -40,11 +40,11 @@ function bookingReference() {
 
 function detailRow(label: string, value?: string | number) {
   if (value === undefined || value === null || value === '') return ''
-  return `<tr><td style="padding:10px 0;color:#8d8d8d;font-size:13px;width:38%;vertical-align:top">${esc(label)}</td><td style="padding:10px 0;color:#f4f4f4;font-size:14px;font-weight:600;vertical-align:top">${esc(value)}</td></tr>`
+  return `<tr><td style="padding:10px 0;color:#777777;font-size:13px;width:38%;vertical-align:top">${esc(label)}</td><td style="padding:10px 0;color:#171717;font-size:14px;font-weight:600;vertical-align:top">${esc(value)}</td></tr>`
 }
 
 function emailShell(content: string) {
-  return `<!doctype html><html><body style="margin:0;background:#080808;font-family:Arial,Helvetica,sans-serif;color:#fff"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#080808;padding:28px 12px"><tr><td align="center"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#111;border:1px solid #26231b;border-radius:18px;overflow:hidden"><tr><td style="padding:28px 28px 18px;border-bottom:1px solid #242424"><div style="font-size:11px;letter-spacing:3px;color:#c9a85c;text-transform:uppercase">Opulence Transport</div></td></tr><tr><td style="padding:30px 28px">${content}</td></tr><tr><td style="padding:20px 28px;border-top:1px solid #242424;color:#777;font-size:11px;line-height:1.6">Private chauffeur booking request · Opulence Transport</td></tr></table></td></tr></table></body></html>`
+  return `<!doctype html><html><body style="margin:0;background:#f4f4f4;font-family:Arial,Helvetica,sans-serif;color:#171717"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f4f4;padding:30px 12px"><tr><td align="center"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#ffffff;border:1px solid #e8e8e8;border-radius:16px;overflow:hidden"><tr><td style="padding:27px 28px 18px;border-bottom:1px solid #eeeeee"><div style="font-size:11px;letter-spacing:3px;color:#ad8136;text-transform:uppercase">Opulence Transport</div></td></tr><tr><td style="padding:30px 28px">${content}</td></tr><tr><td style="padding:20px 28px;border-top:1px solid #eeeeee;color:#888;font-size:11px;line-height:1.6">Private chauffeur booking request · Opulence Transport</td></tr></table></td></tr></table></body></html>`
 }
 
 export const submitBooking = createServerFn({ method: 'POST' })
@@ -90,17 +90,17 @@ export const submitBooking = createServerFn({ method: 'POST' })
 
     const ownerHtml = emailShell(`
       <div style="font-size:12px;color:#c9a85c;text-transform:uppercase;letter-spacing:2px;margin-bottom:10px">New booking request</div>
-      <h1 style="font-size:28px;line-height:1.2;margin:0 0 12px;color:#fff">A new chauffeur journey has arrived.</h1>
-      <p style="margin:0 0 24px;color:#9c9c9c;font-size:14px;line-height:1.7">Please review the journey details below and contact the passenger to confirm availability and pricing.</p>
-      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-top:1px solid #282828">${rows}</table>
+      <h1 style="font-size:28px;line-height:1.2;margin:0 0 12px;color:#171717">A new chauffeur journey has arrived.</h1>
+      <p style="margin:0 0 24px;color:#666666;font-size:14px;line-height:1.7">Please review the journey details below and contact the passenger to confirm availability and pricing.</p>
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-top:1px solid #eeeeee">${rows}</table>
     `)
 
     const customerHtml = emailShell(`
       <div style="font-size:12px;color:#c9a85c;text-transform:uppercase;letter-spacing:2px;margin-bottom:10px">Request received</div>
-      <h1 style="font-size:28px;line-height:1.2;margin:0 0 12px;color:#fff">Thank you, ${esc(data.fullName)}.</h1>
-      <p style="margin:0 0 20px;color:#aaa;font-size:14px;line-height:1.7">We have received your chauffeur booking request. Our team will review the journey and contact you shortly to confirm availability and pricing.</p>
-      <div style="padding:16px 18px;border:1px solid #342e20;background:#17150f;border-radius:12px;margin:22px 0"><div style="font-size:11px;color:#9e8956;text-transform:uppercase;letter-spacing:2px">Booking reference</div><div style="font-size:19px;color:#fff;font-weight:700;margin-top:6px">${esc(reference)}</div></div>
-      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-top:1px solid #282828">
+      <h1 style="font-size:28px;line-height:1.2;margin:0 0 12px;color:#171717">Thank you, ${esc(data.fullName)}.</h1>
+      <p style="margin:0 0 20px;color:#666666;font-size:14px;line-height:1.7">We have received your chauffeur booking request. Our team will review the journey and contact you shortly to confirm availability and pricing.</p>
+      <div style="padding:16px 18px;border:1px solid #eadfc8;background:#fffaf0;border-radius:12px;margin:22px 0"><div style="font-size:11px;color:#9a712c;text-transform:uppercase;letter-spacing:2px">Booking reference</div><div style="font-size:19px;color:#171717;font-weight:700;margin-top:6px">${esc(reference)}</div></div>
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-top:1px solid #eeeeee">
         ${detailRow('Pickup', data.pickup)}
         ${detailRow('Destination', data.destination)}
         ${detailRow('Date', data.pickupDate)}

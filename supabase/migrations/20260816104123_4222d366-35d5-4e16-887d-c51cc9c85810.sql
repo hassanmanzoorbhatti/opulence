@@ -1,0 +1,1 @@
+DELETE FROM public.bookings WHERE id = 'f1bee75e-7052-4f4f-bc46-d30bc25661c2';

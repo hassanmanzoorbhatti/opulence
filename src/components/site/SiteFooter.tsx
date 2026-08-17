@@ -1,0 +1,10 @@
+import { Link } from "@tanstack/react-router";
+import { Mail, Phone } from "lucide-react";
+import logoAsset from "@/assets/opulence-logo.svg";
+
+const FOOTER=[
+ {title:"Travel",links:[{label:"Services",to:"/services"},{label:"Fleet",to:"/fleet"},{label:"Coverage",to:"/areas"},{label:"Book",to:"/book"}]},
+ {title:"Company",links:[{label:"About",to:"/about"},{label:"FAQ",to:"/faq"},{label:"Contact",to:"/contact"}]},
+ {title:"Legal",links:[{label:"Privacy",to:"/privacy"},{label:"Terms",to:"/terms"},{label:"Cookies",to:"/cookies"}]},
+];
+export function SiteFooter(){return <footer className="border-t border-black/[.07] bg-white"><div className="mx-auto max-w-[1300px] px-[15px] py-14 md:px-8 md:py-20"><div className="grid gap-12 lg:grid-cols-[1.6fr_1fr_1fr_1fr]"><div><Link to="/"><img src={logoAsset} alt="Opulence Transport" className="h-[58px] w-auto"/></Link><p className="mt-5 max-w-sm text-[14px] leading-6 text-black/55">Private chauffeur travel across Manchester, Liverpool and beyond — arranged around your time, your comfort and your peace of mind.</p><div className="mt-5 space-y-2 text-[13px]"><a href="tel:07522354260" className="flex items-center gap-2 text-black/65 hover:text-black"><Phone className="h-4 w-4 text-gold"/>07522 354260</a><a href="mailto:info@opulencetransport.co.uk" className="flex items-center gap-2 text-black/65 hover:text-black"><Mail className="h-4 w-4 text-gold"/>info@opulencetransport.co.uk</a></div></div>{FOOTER.map(col=><div key={col.title}><p className="text-[11px] font-semibold uppercase tracking-[.16em] text-black/35">{col.title}</p><ul className="mt-5 space-y-3">{col.links.map(l=><li key={l.label}><Link to={l.to} className="text-[14px] text-black/60 transition hover:text-black">{l.label}</Link></li>)}</ul></div>)}</div><div className="mt-12 flex flex-col gap-3 border-t border-black/[.07] pt-6 text-[11px] text-black/40 sm:flex-row sm:items-center sm:justify-between"><span>© {new Date().getFullYear()} Opulence Transport. All rights reserved.</span><span>Operating Licence P5975</span></div></div></footer>}

@@ -1,0 +1,1 @@
+DELETE FROM public.bookings WHERE passenger_email = 'delivered@resend.dev' AND passenger_name = 'Test Person';
